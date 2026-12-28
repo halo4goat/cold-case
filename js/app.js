@@ -1,7 +1,6 @@
 (function () {
-  const STORAGE_KEY = "cold_case_archive_v1";
+  const STORAGE_KEY = "cold_case_archive_v2";
   const cases = window.MYSTERY_CASES || [];
-
   let state = loadState();
 
   function defaultState() {
@@ -10,9 +9,10 @@
       progress[c.id] = {
         foundClues: [],
         clueTags: {},
-        selectedTheory: c.theories[0]?.id || "",
+        selectedOption: "",
         notes: "",
-        checkedResult: null
+        showHint: false,
+        submitted: false
       };
     });
     return {
@@ -27,8 +27,7 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
-      const parsed = JSON.parse(raw);
-      return { ...defaultState(), ...parsed };
+      return { ...defaultState(), ...JSON.parse(raw) };
     } catch {
       return defaultState();
     }
@@ -37,25 +36,15 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage quota errors in restricted browsers
-    }
+    } catch {}
   }
 
   function getCaseClues(mysteryCase) {
-    const hotspotClues = (mysteryCase.hotspots || []).map((h) => ({
-      id: h.id,
-      title: h.clueTitle,
-      detail: h.detail
-    }));
-    const docClues = (mysteryCase.documentSegments || [])
-      .filter((seg) => seg.type === "clue")
-      .map((seg) => ({
-        id: seg.id,
-        title: seg.clueTitle,
-        detail: seg.detail
-      }));
-    return [...hotspotClues, ...docClues];
+    const hs = (mysteryCase.hotspots || []).map((h) => ({ id: h.id, title: h.clueTitle, detail: h.detail }));
+    const doc = (mysteryCase.documentSegments || [])
+      .filter((s) => s.type === "clue")
+      .map((s) => ({ id: s.id, title: s.clueTitle, detail: s.detail }));
+    return [...hs, ...doc];
   }
 
   function unlockClue(caseId, clueId) {
@@ -69,9 +58,7 @@
 
   function renderSidebar() {
     const listEl = document.getElementById("caseList");
-    const filtered = cases.filter((c) =>
-      state.filter === "all" ? true : c.status === state.filter
-    );
+    const filtered = cases.filter((c) => (state.filter === "all" ? true : c.status === state.filter));
 
     listEl.innerHTML = filtered
       .map((c) => {
@@ -85,7 +72,7 @@
               <span class="badge ${c.status}">${c.status}</span>
             </div>
             <h3 class="case-title">${c.title}</h3>
-            <div class="case-progress">Clues found: ${found} / ${total}</div>
+            <div class="case-progress">Clues spotted: ${found} / ${total}</div>
           </button>
         `;
       })
@@ -118,27 +105,22 @@
           </div>
           <button id="resetCaseBtn" class="btn btn-secondary" type="button">Reset Case</button>
         </div>
-        <p>${c.summary}</p>
-        <p><strong>Historical Status:</strong> ${c.historicalNote}</p>
+        <p>${c.brief}</p>
       </div>
     `;
 
     const tabs = [
-      { id: "investigate", label: "Investigate & Clues" },
-      { id: "locker", label: `Evidence Locker (${prog.foundClues.length}/${allClues.length})` },
+      { id: "investigate", label: `Hunt Clues (${prog.foundClues.length}/${allClues.length})` },
+      { id: "locker", label: "Evidence Locker" },
       { id: "timeline", label: "Timeline" },
-      { id: "theory", label: "Test Theory" }
+      { id: "deduce", label: "Deduction Check" }
     ];
 
     const tabsHtml = `
       <div class="tabs" role="tablist">
         ${tabs
           .map(
-            (t) => `
-          <button class="tab-btn ${state.activeTab === t.id ? "active" : ""}" data-tab="${t.id}" type="button">
-            ${t.label}
-          </button>
-        `
+            (t) => `<button class="tab-btn ${state.activeTab === t.id ? "active" : ""}" data-tab="${t.id}" type="button">${t.label}</button>`
           )
           .join("")}
       </div>
@@ -148,61 +130,38 @@
     if (state.activeTab === "investigate") {
       const pinsHtml = (c.hotspots || [])
         .map((h) => {
-          const isFound = prog.foundClues.includes(h.id);
-          return `
-            <button
-              class="hotspot-pin ${isFound ? "found" : ""}"
-              style="left:${h.xPercent}%;top:${h.yPercent}%;"
-              data-clue-id="${h.id}"
-              title="Inspect pin ${h.label}"
-              type="button"
-            >${h.label}</button>
-          `;
+          const found = prog.foundClues.includes(h.id);
+          return `<button class="hotspot-pin ${found ? "found" : ""}" style="left:${h.xPercent}%;top:${h.yPercent}%;" data-clue-id="${h.id}" type="button">${h.label}</button>`;
         })
         .join("");
 
       const docHtml = (c.documentSegments || [])
         .map((seg) => {
           if (seg.type === "text") return seg.value;
-          const isFound = prog.foundClues.includes(seg.id);
-          return `
-            <button class="inline-clue-btn ${isFound ? "found" : ""}" data-clue-id="${seg.id}" type="button">
-              ${seg.label}${isFound ? " [Logged]" : " [Inspect]"}
-            </button>
-          `;
+          const found = prog.foundClues.includes(seg.id);
+          return `<button class="inline-spot-btn ${found ? "found" : ""}" data-clue-id="${seg.id}" type="button">${seg.label}</button>`;
         })
         .join("");
 
-      const discoveredList = allClues.filter((cl) => prog.foundClues.includes(cl.id));
+      const discovered = allClues.filter((cl) => prog.foundClues.includes(cl.id));
 
       bodyHtml = `
         <div class="panel grid-two">
           <div>
-            <h3>Visual File</h3>
-            <div class="hotspot-stage">
-              ${c.svgDiagram}
-              ${pinsHtml}
-            </div>
+            <h3>Visual &amp; Record</h3>
+            <p>Click pins on the diagram and underlined phrases in the text to uncover hidden clues.</p>
+            <div class="hotspot-stage">${c.svgDiagram}${pinsHtml}</div>
             <div class="doc-box">
               <h4>${c.documentTitle}</h4>
               <p>${docHtml}</p>
             </div>
           </div>
           <div>
-            <h3>Newly Uncovered Clues (${discoveredList.length})</h3>
+            <h3>Spotted Clues (${discovered.length} of ${allClues.length})</h3>
             ${
-              discoveredList.length === 0
-                ? "<p>Click numbered pins on the diagram or underlined phrases in the record to log clues.</p>"
-                : discoveredList
-                    .map(
-                      (cl) => `
-                  <div class="clue-item">
-                    <strong>${cl.title}</strong>
-                    <p>${cl.detail}</p>
-                  </div>
-                `
-                    )
-                    .join("")
+              discovered.length === 0
+                ? "<p>No clues spotted yet. Inspect the diagram pins and underlined text.</p>"
+                : discovered.map((cl) => `<div class="clue-item"><strong>${cl.title}</strong><p>${cl.detail}</p></div>`).join("")
             }
           </div>
         </div>
@@ -217,27 +176,16 @@
               const tag = prog.clueTags[cl.id] || "untagged";
               return `
                 <div class="clue-item ${unlocked ? "" : "locked"}">
-                  <strong>${unlocked ? cl.title : "Undiscovered Clue"}</strong>
-                  <p>${
-                    unlocked
-                      ? cl.detail
-                      : "Find this clue in the Investigate tab to unlock its details."
-                  }</p>
+                  <strong>${unlocked ? cl.title : "Locked Clue — Spot it in Hunt Clues"}</strong>
+                  <p>${unlocked ? cl.detail : "Not yet discovered."}</p>
                   ${
                     unlocked
-                      ? `
-                    <div class="clue-controls">
-                      <label>
-                        Tag:
-                        <select data-clue-tag="${cl.id}">
+                      ? `<div class="clue-controls"><label>Tag: <select data-clue-tag="${cl.id}">
                           <option value="untagged" ${tag === "untagged" ? "selected" : ""}>Unassigned</option>
                           <option value="key" ${tag === "key" ? "selected" : ""}>Key Evidence</option>
                           <option value="circumstantial" ${tag === "circumstantial" ? "selected" : ""}>Circumstantial</option>
                           <option value="ruled-out" ${tag === "ruled-out" ? "selected" : ""}>Ruled Out</option>
-                        </select>
-                      </label>
-                    </div>
-                  `
+                        </select></label></div>`
                       : ""
                   }
                 </div>
@@ -252,49 +200,47 @@
           <h3>Chronology</h3>
           <ul class="timeline-list">
             ${(c.timeline || [])
-              .map(
-                (item) => `
-              <li>
-                <div class="timeline-time">${item.time}</div>
-                <div>${item.event}</div>
-              </li>
-            `
-              )
+              .map((item) => `<li><div class="timeline-time">${item.time}</div><div>${item.event}</div></li>`)
               .join("")}
           </ul>
         </div>
       `;
-    } else if (state.activeTab === "theory") {
-      const chosen = c.theories.find((t) => t.id === prog.selectedTheory) || c.theories[0];
+    } else if (state.activeTab === "deduce") {
+      const picked = c.options.find((o) => o.id === prog.selectedOption);
       bodyHtml = `
         <div class="panel">
-          <h3>Evaluate a Hypothesis</h3>
-          <p>Clues uncovered so far: <strong>${prog.foundClues.length} / ${allClues.length}</strong></p>
-          <label for="theorySelect"><strong>Choose a hypothesis:</strong></label><br />
-          <select id="theorySelect" style="margin:0.4rem 0 0.9rem;padding:0.45rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);">
-            ${c.theories
-              .map(
-                (t) =>
-                  `<option value="${t.id}" ${t.id === prog.selectedTheory ? "selected" : ""}>${t.name}</option>`
-              )
-              .join("")}
-          </select>
-          <div>
-            <label for="caseNotes"><strong>Your investigative notes:</strong></label><br />
-            <textarea id="caseNotes" rows="3" style="width:100%;margin-top:0.4rem;padding:0.55rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);">${prog.notes || ""}</textarea>
+          <h3>Deduction Check</h3>
+          <p><strong>${c.challengeQuestion}</strong></p>
+          ${c.options
+            .map(
+              (o) => `
+            <label class="choice-row">
+              <input type="radio" name="deductionOpt" value="${o.id}" ${prog.selectedOption === o.id ? "checked" : ""} />
+              <span>${o.label}</span>
+            </label>
+          `
+            )
+            .join("")}
+          <div style="margin-top:0.75rem;">
+            <label for="caseNotes"><strong>Your reasoning notes:</strong></label><br />
+            <textarea id="caseNotes" rows="3" style="width:100%;margin-top:0.35rem;padding:0.55rem;border-radius:6px;border:1px solid var(--border);background:var(--bg);">${prog.notes || ""}</textarea>
           </div>
-          <button id="checkTheoryBtn" class="btn btn-primary" style="margin-top:0.75rem;" type="button">Test Deduction</button>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
+            <button id="submitDeductionBtn" class="btn btn-primary" type="button">Submit Deduction</button>
+            <button id="toggleHintBtn" class="btn btn-secondary" type="button">${prog.showHint ? "Hide Hint" : "Need a Hint?"}</button>
+          </div>
+          ${prog.showHint ? `<div class="feedback-box"><strong>Hint:</strong> ${c.hint}</div>` : ""}
           ${
-            prog.checkedResult
+            prog.submitted
               ? `
             <div class="feedback-box">
-              <strong>Assessment for "${chosen.name}":</strong>
-              <p>${chosen.evaluation}</p>
-              <p><em>${
-                prog.foundClues.length < allClues.length
-                  ? "Tip: You haven't collected every clue in this file yet—check the remaining pins or highlighted phrases."
-                  : "All clues in this file have been inspected."
-              }</em></p>
+              <strong>${picked && picked.correct ? "Strong Deduction" : "Re-check the Evidence"}</strong>
+              <p>${
+                picked && picked.correct
+                  ? "That choice aligns directly with the clues in this file."
+                  : "That option doesn't match the strongest evidence in the record—try spotting more clues or using the hint."
+              }</p>
+              <p><strong>Case Debrief:</strong> ${c.debrief}</p>
             </div>
           `
               : ""
@@ -306,13 +252,7 @@
     ws.innerHTML = headerHtml + tabsHtml + bodyHtml;
 
     document.getElementById("resetCaseBtn")?.addEventListener("click", () => {
-      state.progress[c.id] = {
-        foundClues: [],
-        clueTags: {},
-        selectedTheory: c.theories[0]?.id || "",
-        notes: "",
-        checkedResult: null
-      };
+      state.progress[c.id] = { foundClues: [], clueTags: {}, selectedOption: "", notes: "", showHint: false, submitted: false };
       saveState();
       render();
     });
@@ -336,10 +276,12 @@
       });
     });
 
-    document.getElementById("theorySelect")?.addEventListener("change", (e) => {
-      prog.selectedTheory = e.target.value;
-      prog.checkedResult = null;
-      saveState();
+    ws.querySelectorAll('input[name="deductionOpt"]').forEach((radio) => {
+      radio.addEventListener("change", (e) => {
+        prog.selectedOption = e.target.value;
+        prog.submitted = false;
+        saveState();
+      });
     });
 
     document.getElementById("caseNotes")?.addEventListener("input", (e) => {
@@ -347,8 +289,15 @@
       saveState();
     });
 
-    document.getElementById("checkTheoryBtn")?.addEventListener("click", () => {
-      prog.checkedResult = true;
+    document.getElementById("toggleHintBtn")?.addEventListener("click", () => {
+      prog.showHint = !prog.showHint;
+      saveState();
+      render();
+    });
+
+    document.getElementById("submitDeductionBtn")?.addEventListener("click", () => {
+      if (!prog.selectedOption) return;
+      prog.submitted = true;
       saveState();
       render();
     });
@@ -362,9 +311,7 @@
   document.querySelectorAll(".filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.filter = btn.dataset.filter;
-      document
-        .querySelectorAll(".filter-btn")
-        .forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
       renderSidebar();
     });
   });

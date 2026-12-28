@@ -5,22 +5,19 @@ window.MYSTERY_CASES = [
     status: "unsolved",
     year: "1872",
     location: "Atlantic Ocean (Azores)",
-    summary:
-      "Discovered adrift with sails partly set, ample provisions, and no crew aboard. Historians still debate why the ship was abandoned.",
-    historicalNote:
-      "Officially unsolved: no single theory explains every surviving detail from the 1872 salvage inquiry.",
+    brief: "A brigantine was found sailing without a crew near the Azores. Inspect the deck layout and inquiry text to spot anomalies before drawing conclusions.",
     svgDiagram: `
-      <svg viewBox="0 0 600 300" role="img" aria-label="Diagram of Mary Celeste deck and cabin layout">
+      <svg viewBox="0 0 600 300" role="img" aria-label="Deck layout of Mary Celeste">
         <rect width="600" height="300" fill="#d9e6ec" />
         <ellipse cx="300" cy="150" rx="245" ry="95" fill="#8b5a2b" stroke="#4a2e14" stroke-width="4" />
         <ellipse cx="300" cy="150" rx="225" ry="78" fill="#c99e6b" />
         <rect x="200" y="122" width="54" height="56" fill="#7c5329" stroke="#3d2710" stroke-width="2" />
-        <text x="227" y="154" text-anchor="middle" font-size="11" fill="#fff">Forward</text>
+        <text x="227" y="154" text-anchor="middle" font-size="11" fill="#fff">Hatch A</text>
         <rect x="330" y="124" width="60" height="52" fill="#7c5329" stroke="#3d2710" stroke-width="2" />
-        <text x="360" y="154" text-anchor="middle" font-size="11" fill="#fff">Cabin</text>
+        <text x="360" y="154" text-anchor="middle" font-size="11" fill="#fff">Quarters</text>
         <circle cx="145" cy="150" r="14" fill="#3d2710" />
-        <text x="145" y="180" text-anchor="middle" font-size="11" fill="#1c1d1f">Pump</text>
-        <text x="24" y="28" font-size="13" font-weight="bold" fill="#1c1d1f">SHIP DECK PLAN — CLICK NUMBERED PINS TO INSPECT</text>
+        <text x="145" y="180" text-anchor="middle" font-size="11" fill="#1c1d1f">Deck Gear</text>
+        <text x="24" y="28" font-size="13" font-weight="bold" fill="#1c1d1f">DECK PLAN — LOCATE UNUSUAL DETAILS</text>
       </svg>
     `,
     hotspots: [
@@ -29,68 +26,64 @@ window.MYSTERY_CASES = [
         label: "1",
         xPercent: 24,
         yPercent: 50,
-        clueTitle: "Forward Hatch & Cargo Casks",
-        detail:
-          "Nine of the 1,700+ barrels of denatured alcohol were empty, though the remaining cargo was intact."
+        clueTitle: "Cargo Hold Cask Count",
+        detail: "Nine barrels in the cargo hold were empty while the rest of the alcohol shipment remained sealed."
       },
       {
         id: "mc-2",
         label: "2",
         xPercent: 60,
         yPercent: 50,
-        clueTitle: "Captain's Cabin & Chronometer",
-        detail:
-          "Personal belongings and navigation tools were left behind, while the ship's logbook ended abruptly days earlier."
+        clueTitle: "Cabin Log & Personal Effects",
+        detail: "The captain's personal items and navigation gear stayed aboard, but daily entries stopped days earlier."
       },
       {
         id: "mc-3",
         label: "3",
         xPercent: 24,
         yPercent: 50,
-        clueTitle: "Sounding Rod & Bilge Check",
-        detail:
-          "Water in the hold was shallow for a vessel of its age, suggesting it was not sinking rapidly when left."
+        clueTitle: "Bilge Water Depth",
+        detail: "Soundings showed minimal water in the hold, meaning the ship was not rapidly flooding when abandoned."
       }
     ],
-    documentTitle: "Salvage Inquiry Excerpt — November 1872",
+    documentTitle: "Salvage Report Excerpt — Dec 1872",
     documentSegments: [
-      { type: "text", value: "Boarding crew reported the " },
+      { type: "text", value: "Surveyors noted " },
       {
         type: "clue",
         id: "mc-4",
-        label: "ship's boat missing",
-        clueTitle: "Missing Lifeboat",
-        detail:
-          "The single lifeboat was gone and the binnacle compass was damaged, indicating a hurried departure rather than piracy."
+        label: "one small boat missing from davits",
+        clueTitle: "Missing Ship's Boat",
+        detail: "The vessel's only boat was gone alongside a damaged binnacle compass, while rations and water remained stocked."
       },
-      { type: "text", value: ", while fresh water and tinned rations remained in the galley." }
+      { type: "text", value: " and sails left partially set in light wind." }
     ],
     timeline: [
-      { time: "Nov 7, 1872", event: "Mary Celeste departs New York bound for Genoa with ten people aboard." },
-      { time: "Nov 25, 1872", event: "Final entry recorded on the slate/logbook near Santa Maria Island." },
-      { time: "Dec 4–5, 1872", event: "Spotted and boarded by the brig Dei Gratia with no crew found." }
+      { time: "Nov 7, 1872", event: "Vessel departs New York carrying ten people and cargo." },
+      { time: "Nov 25, 1872", event: "Final recorded entry near Santa Maria Island." },
+      { time: "Dec 4–5, 1872", event: "Boarded empty by another crew." }
     ],
-    theories: [
+    challengeQuestion: "Which contradiction makes a simple 'pirate robbery' explanation weak?",
+    options: [
       {
-        id: "fumes",
-        name: "Fear of alcohol vapor / hatch explosion",
-        evaluation:
-          "Strong historical candidate: vented or leaking alcohol casks could raise alarm about an explosion, prompting a hasty move to the boat that later drifted away."
+        id: "a",
+        label: "Provisions, personal gear, and most cargo were left behind while the ship's boat was gone.",
+        correct: true
       },
       {
-        id: "piracy",
-        name: "Pirate raid",
-        evaluation:
-          "Weak fit: valuables, cargo, and provisions were mostly untouched, which argues against typical robbery."
+        id: "b",
+        label: "The ship was spotted near land rather than open ocean.",
+        correct: false
       },
       {
-        id: "mutiny",
-        name: "Crew mutiny",
-        evaluation:
-          "Unlikely: the captain had a strong reputation, and no signs of struggle were recorded during inspection."
+        id: "c",
+        label: "No entries were written before November.",
+        correct: false
       }
     ],
-    bestTheoryId: "fumes"
+    hint: "Compare what was taken/missing against what stayed untouched in the hold and cabins.",
+    debrief:
+      "Historians still debate why the crew left—fear of cargo vapor/pressure, sea conditions, or another trigger remain unproven, though untouched cargo and personal items argue against standard piracy."
   },
   {
     id: "roanoke-colony",
@@ -98,18 +91,15 @@ window.MYSTERY_CASES = [
     status: "unsolved",
     year: "1587–1590",
     location: "Roanoke Island (Outer Banks)",
-    summary:
-      "Over 100 English settlers vanished between 1587 and 1590, leaving behind a carved word on a wooden post.",
-    historicalNote:
-      "Officially unsolved: historians weigh assimilation into local tribes against maritime misadventure.",
+    brief: "A settlement established in 1587 was found deserted three years later. Examine the survey map and account to piece together what changed.",
     svgDiagram: `
-      <svg viewBox="0 0 600 300" role="img" aria-label="Sketch map of Roanoke Island and nearby sounds">
+      <svg viewBox="0 0 600 300" role="img" aria-label="Survey map of Roanoke Island">
         <rect width="600" height="300" fill="#cfe2eb" />
         <polygon points="160,70 360,60 410,165 250,225 130,160" fill="#e5d5b5" stroke="#6b583b" stroke-width="3" />
         <text x="265" y="135" text-anchor="middle" font-size="15" font-weight="bold" fill="#2c2419">ROANOKE ISLAND</text>
-        <text x="265" y="156" text-anchor="middle" font-size="11" fill="#4a3d2b">Palisade Site &amp; Landing</text>
+        <text x="265" y="156" text-anchor="middle" font-size="11" fill="#4a3d2b">Settlement Site</text>
         <text x="470" y="255" text-anchor="middle" font-size="12" fill="#1e3a5f">Croatoan Sound</text>
-        <text x="24" y="28" font-size="13" font-weight="bold" fill="#1c1d1f">SURVEY SKETCH — CLICK NUMBERED PINS TO INSPECT</text>
+        <text x="24" y="28" font-size="13" font-weight="bold" fill="#1c1d1f">SURVEY SKETCH — INSPECT MARKED SITES</text>
       </svg>
     `,
     hotspots: [
@@ -118,53 +108,56 @@ window.MYSTERY_CASES = [
         label: "1",
         xPercent: 45,
         yPercent: 45,
-        clueTitle: "Carved 'CROATOAN' Post",
-        detail:
-          "John White found 'CROATOAN' carved into a palisade post without the agreed distress cross."
+        clueTitle: "Wooden Post Carving",
+        detail: "The word 'CROATOAN' appeared carved into a post without the prearranged cross symbol for danger."
       },
       {
         id: "rk-2",
         label: "2",
         xPercent: 78,
         yPercent: 84,
-        clueTitle: "Route Toward Croatoan Island",
-        detail:
-          "Croatoan lay roughly 50 miles south along the outer barrier islands, where Manteo's community lived."
+        clueTitle: "Nearby Barrier Island",
+        detail: "Croatoan lay roughly 50 miles south along the outer islands, home to an allied community."
       }
     ],
-    documentTitle: "Governor John White's Return Account — August 1590",
+    documentTitle: "Return Expedition Note — August 1590",
     documentSegments: [
-      { type: "text", value: "Houses were dismantled rather than burned, and " },
+      { type: "text", value: "Searchers observed that timber frames were taken down rather than burned, and " },
       {
         type: "clue",
         id: "rk-3",
-        label: "heavy chests were buried",
-        clueTitle: "Buried Iron & Chests",
-        detail:
-          "Heavy items like iron bars and chests had been dug up or left behind, pointing to a planned relocation rather than a sudden attack."
+        label: "heavy iron and chests had been buried or cached",
+        clueTitle: "Cached Heavy Goods",
+        detail: "Heavy items had been stored underground rather than scattered in a rushed battle."
       },
-      { type: "text", value: " before bad weather forced White's ship away." }
+      { type: "text", value: " before storms cut short further searching." }
     ],
     timeline: [
-      { time: "July 1587", event: "Settlers arrive at Roanoke Island under Governor John White." },
-      { time: "Late 1587", event: "White sails back to England for supplies; war and storms delay his return." },
-      { time: "Aug 1590", event: "White returns to find the settlement empty and 'CROATOAN' carved." }
+      { time: "July 1587", event: "Settlers land at Roanoke Island." },
+      { time: "Late 1587", event: "Leadership sails back for supplies; delays stretch to three years." },
+      { time: "Aug 1590", event: "Return party finds an empty site and a single carved word." }
     ],
-    theories: [
+    challengeQuestion: "What do the dismantled structures and missing distress cross suggest?",
+    options: [
       {
-        id: "relocation",
-        name: "Planned move to Croatoan or inland allies",
-        evaluation:
-          "Best-supported theory: dismantling structures, omitting a distress cross, and naming 'CROATOAN' fit a deliberate relocation."
+        id: "a",
+        label: "A deliberate departure or relocation rather than an immediate ambush.",
+        correct: true
       },
       {
-        id: "storm-loss",
-        name: "Lost at sea during an attempt to sail",
-        evaluation:
-          "Possible secondary factor: if some tried traveling by small boat in rough weather, storms could have caused losses."
+        id: "b",
+        label: "That no one ever lived at the site.",
+        correct: false
+      },
+      {
+        id: "c",
+        label: "That the return ship arrived two weeks after departure.",
+        correct: false
       }
     ],
-    bestTheoryId: "relocation"
+    hint: "Look at how the buildings were left and what sign was absent on the post.",
+    debrief:
+      "The exact fate of all settlers remains unsolved—relocation to Croatoan or nearby areas and maritime misadventure are both studied by historians."
   },
   {
     id: "franklin-expedition",
@@ -172,21 +165,18 @@ window.MYSTERY_CASES = [
     status: "solved",
     year: "1845–1848 (Wrecks Found 2014 & 2016)",
     location: "King William Island, Canadian Arctic",
-    summary:
-      "HMS Erebus and HMS Terror vanished in Arctic ice with 129 crew members until sonar searches located both wrecks.",
-    historicalNote:
-      "Solved in key physical details: both ships were located in 2014 and 2016, alongside notes and artifacts explaining the abandonment.",
+    brief: "Two Arctic exploration ships disappeared in northern waters. Check the search grid and cairn note to test what happened.",
     svgDiagram: `
-      <svg viewBox="0 0 600 300" role="img" aria-label="Arctic ice and search grid diagram">
+      <svg viewBox="0 0 600 300" role="img" aria-label="Arctic search grid">
         <rect width="600" height="300" fill="#dcebf2" />
         <rect x="90" y="55" width="420" height="195" rx="8" fill="#eef6fa" stroke="#476c82" stroke-width="2.5" />
         <line x1="90" y1="120" x2="510" y2="120" stroke="#9db8c7" stroke-dasharray="6 4" />
         <line x1="90" y1="185" x2="510" y2="185" stroke="#9db8c7" stroke-dasharray="6 4" />
         <circle cx="230" cy="120" r="10" fill="#1f5c3a" />
-        <text x="230" y="103" text-anchor="middle" font-size="11" fill="#1c1d1f">Erebus Site</text>
+        <text x="230" y="103" text-anchor="middle" font-size="11" fill="#1c1d1f">Sector Alpha</text>
         <circle cx="385" cy="185" r="10" fill="#1f5c3a" />
-        <text x="385" y="206" text-anchor="middle" font-size="11" fill="#1c1d1f">Terror Site</text>
-        <text x="24" y="28" font-size="13" font-weight="bold" fill="#1c1d1f">ARCTIC SEARCH GRID — CLICK PINS TO INSPECT</text>
+        <text x="385" y="206" text-anchor="middle" font-size="11" fill="#1c1d1f">Sector Beta</text>
+        <text x="24" y="28" font-size="13" font-weight="bold" fill="#1c1d1f">SEARCH GRID — INSPECT CONFIRMED SECTORS</text>
       </svg>
     `,
     hotspots: [
@@ -195,53 +185,56 @@ window.MYSTERY_CASES = [
         label: "1",
         xPercent: 38,
         yPercent: 40,
-        clueTitle: "HMS Erebus Wreck (2014)",
-        detail:
-          "Sonar located HMS Erebus in Queen Maud Gulf, remarkably preserved in cold, dark water."
+        clueTitle: "First Sonar Wreck Discovery (2014)",
+        detail: "Sonar confirmed the hull of HMS Erebus in cold northern waters."
       },
       {
         id: "fr-2",
         label: "2",
         xPercent: 64,
         yPercent: 62,
-        clueTitle: "HMS Terror Wreck (2016)",
-        detail:
-          "HMS Terror was found in Terror Bay, matching Inuit oral accounts that had pointed searchers south."
+        clueTitle: "Second Sonar Wreck Discovery (2016)",
+        detail: "HMS Terror was located farther south, aligning with long-standing Inuit oral accounts."
       }
     ],
-    documentTitle: "Victory Point Cairn Note — April 1848",
+    documentTitle: "Cairn Record — April 1848",
     documentSegments: [
-      { type: "text", value: "Officers recorded that the ships had been beset since September 1846 and that " },
+      { type: "text", value: "A written note left on shore stated the ships had been beset in ice and that " },
       {
         type: "clue",
         id: "fr-3",
-        label: "the crew abandoned ship to march south",
-        clueTitle: "Overland March Note",
-        detail:
-          "The 1848 note confirmed Sir John Franklin had died in June 1847 and survivors were walking toward Back's Fish River."
+        label: "survivors were abandoning ship to head south",
+        clueTitle: "Overland Retreat Note",
+        detail: "The note recorded leadership losses and an overland march toward mainland rivers."
       },
-      { type: "text", value: " across sea ice and rocky ground." }
+      { type: "text", value: " after more than a year trapped." }
     ],
     timeline: [
-      { time: "May 1845", event: "Erebus and Terror sail from England to chart the Northwest Passage." },
-      { time: "Sept 1846 / June 1847", event: "Ships become locked in ice off King William Island; Franklin dies." },
-      { time: "April 1848 & 2014–2016", event: "Cairn note left; both wrecks later confirmed by sonar." }
+      { time: "May 1845", event: "Expedition sails to chart the Northwest Passage." },
+      { time: "Sept 1846", event: "Both vessels become locked in sea ice." },
+      { time: "April 1848 & 2014–2016", event: "Shore note left; both shipwrecks later found by sonar." }
     ],
-    theories: [
+    challengeQuestion: "Which evidence shows the crew did not sail clear through the passage?",
+    options: [
       {
-        id: "ice-march",
-        name: "Multi-year ice entrapment and arduous overland march",
-        evaluation:
-          "Confirmed by historical notes, Inuit testimony, and wreck discoveries: prolonged entrapment, scurvy/cold stress, and a grueling march explain the fate of the expedition."
+        id: "a",
+        label: "Both shipwrecks were found in Arctic waters along with a note describing ice entrapment and an overland march.",
+        correct: true
       },
       {
-        id: "open-water",
-        name: "Sailed safely through to the Pacific",
-        evaluation:
-          "Ruled out: physical wrecks and written records establish the ships never cleared the ice pack."
+        id: "b",
+        label: "The ships returned to port undamaged in 1846.",
+        correct: false
+      },
+      {
+        id: "c",
+        label: "No ice existed near King William Island.",
+        correct: false
       }
     ],
-    bestTheoryId: "ice-march"
+    hint: "Combine the physical wreck locations with the 1848 shore note.",
+    debrief:
+      "Physical wreck discoveries (2014 and 2016), written cairn records, and Inuit oral history confirmed multi-year ice entrapment and an arduous overland retreat."
   },
   {
     id: "somerton-man",
@@ -249,19 +242,16 @@ window.MYSTERY_CASES = [
     status: "solved",
     year: "1948 (Identified 2022)",
     location: "Adelaide, Australia",
-    summary:
-      "For over 70 years, an unidentified man found on Somerton Beach with a scrap of paper reading 'Tamam Shud' puzzled investigators.",
-    historicalNote:
-      "Solved in 2022: forensic genealogy researchers identified the man as Carl 'Charles' Webb, a Melbourne electrical engineer.",
+    brief: "An unidentified man found in 1948 sparked decades of speculation. Examine the archive card and clues to test how his identity was resolved.",
     svgDiagram: `
-      <svg viewBox="0 0 600 300" role="img" aria-label="Archival case file card diagram">
+      <svg viewBox="0 0 600 300" role="img" aria-label="Archive card for Somerton Beach case">
         <rect width="600" height="300" fill="#efe9dc" />
         <rect x="85" y="45" width="430" height="210" rx="6" fill="#fffdf8" stroke="#57534e" stroke-width="2" />
         <line x1="85" y1="85" x2="515" y2="85" stroke="#d6d3d1" />
-        <text x="110" y="72" font-size="13" font-weight="bold" fill="#1c1d1f">ARCHIVE INDEX — SOMERTON BEACH FILE</text>
-        <text x="110" y="120" font-size="12" fill="#292524">• Pocket Scrap: Persian phrase 'Tamam Shud' (ended/finished)</text>
-        <text x="110" y="150" font-size="12" fill="#292524">• Suit Tags: Removed or worn down from travel</text>
-        <text x="110" y="180" font-size="12" fill="#292524">• Forensic Breakthrough: DNA &amp; family tree matching</text>
+        <text x="110" y="72" font-size="13" font-weight="bold" fill="#1c1d1f">ARCHIVE INDEX — BEACH CASE FILE</text>
+        <text x="110" y="125" font-size="12" fill="#292524">• Scrap of paper with foreign phrase</text>
+        <text x="110" y="155" font-size="12" fill="#292524">• Clothing labels removed or altered</text>
+        <text x="110" y="185" font-size="12" fill="#292524">• Modern laboratory lineage work</text>
         <circle cx="455" cy="180" r="14" fill="#7c2d12" />
         <text x="455" y="184" text-anchor="middle" font-size="11" fill="#fff">1</text>
       </svg>
@@ -272,43 +262,47 @@ window.MYSTERY_CASES = [
         label: "1",
         xPercent: 76,
         yPercent: 60,
-        clueTitle: "Forensic Genealogy Breakthrough",
-        detail:
-          "Comparing DNA against extended family trees linked the remains to Carl Webb's relatives in Australia."
+        clueTitle: "Lineage & DNA Reconstruction",
+        detail: "Modern genetic genealogy connected shared DNA segments to family trees in Australia."
       }
     ],
-    documentTitle: "Archival Summary — Cold Case Identification",
+    documentTitle: "Case Review Note — 2022",
     documentSegments: [
-      { type: "text", value: "Early leads focused on books and codes, but " },
+      { type: "text", value: "For decades people debated secret codes, until " },
       {
         type: "clue",
         id: "sm-2",
-        label: "family-tree DNA analysis",
-        clueTitle: "Genetic Genealogy Match",
-        detail:
-          "Constructing family lineages from shared DNA segments established Carl Webb's identity after decades of speculation."
+        label: "extended family-tree matching",
+        clueTitle: "Family Tree Match",
+        detail: "Tracing relatives through shared genetic segments identified the man as Carl Webb."
       },
-      { type: "text", value: " resolved who the man was in real life." }
+      { type: "text", value: " provided a concrete identification." }
     ],
     timeline: [
-      { time: "Dec 1948", event: "Unidentified man found on Somerton Beach; 'Tamam Shud' scrap noted." },
-      { time: "1949–2021", event: "Decades of public speculation, cipher theories, and archival searches." },
-      { time: "July 2022", event: "Forensic genealogists identify the man as Carl Webb." }
+      { time: "Dec 1948", event: "Unidentified man found on Somerton Beach." },
+      { time: "1949–2021", event: "Decades of theories and unanswered identity questions." },
+      { time: "July 2022", event: "Forensic genealogy links him to Carl Webb." }
     ],
-    theories: [
+    challengeQuestion: "What finally broke the decades-long identity stalemate?",
+    options: [
       {
-        id: "genealogy",
-        name: "Genetic genealogy established his true identity",
-        evaluation:
-          "Supported by the 2022 identification: DNA and family-tree reconstruction solved the long-standing identity mystery."
+        id: "a",
+        label: "Forensic genetic genealogy linking DNA to family trees.",
+        correct: true
       },
       {
-        id: "spy-ring",
-        name: "Foreign espionage agent as primary explanation",
-        evaluation:
-          "Unproven: spy theories were popular speculation before genetic genealogy identified an ordinary engineer."
+        id: "b",
+        label: "A signed confession found in 1949.",
+        correct: false
+      },
+      {
+        id: "c",
+        label: "A ship's passenger list from the 1500s.",
+        correct: false
       }
     ],
-    bestTheoryId: "genealogy"
+    hint: "Look at how modern investigators matched him to living/historical relatives.",
+    debrief:
+      "In 2022, forensic genealogy researchers identified the man as Carl 'Charles' Webb, shifting the mystery from an unidentified person to a documented individual."
   }
 ];
