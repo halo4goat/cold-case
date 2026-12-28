@@ -1,5 +1,5 @@
 (function () {
-  const STORAGE_KEY = "cold_case_archive_v2";
+  const STORAGE_KEY = "mystery_hub_v1";
   const cases = window.MYSTERY_CASES || [];
   let state = loadState();
 
@@ -17,7 +17,7 @@
     });
     return {
       activeCaseId: cases[0]?.id || "",
-      activeTab: "investigate",
+      activeTab: "suspects",
       filter: "all",
       progress
     };
@@ -81,7 +81,7 @@
     listEl.querySelectorAll(".case-card").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeCaseId = btn.dataset.caseId;
-        state.activeTab = "investigate";
+        state.activeTab = "suspects";
         saveState();
         render();
       });
@@ -110,6 +110,7 @@
     `;
 
     const tabs = [
+      { id: "suspects", label: `Cast & Profiles (${(c.characters || []).length})` },
       { id: "investigate", label: `Hunt Clues (${prog.foundClues.length}/${allClues.length})` },
       { id: "locker", label: "Evidence Locker" },
       { id: "timeline", label: "Timeline" },
@@ -127,7 +128,27 @@
     `;
 
     let bodyHtml = "";
-    if (state.activeTab === "investigate") {
+    if (state.activeTab === "suspects") {
+      bodyHtml = `
+        <div class="panel">
+          <h3>Cast &amp; Witness Dossiers</h3>
+          <div class="cards-grid">
+            ${(c.characters || [])
+              .map(
+                (ch) => `
+              <div class="role-card">
+                <div class="role-tag">${ch.role}</div>
+                <h4 style="margin:0.25rem 0 0.4rem;">${ch.name}</h4>
+                <p style="margin:0 0 0.4rem;"><strong>Account:</strong> ${ch.alibi}</p>
+                <p style="margin:0;"><strong>Dossier Note:</strong> ${ch.secret}</p>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    } else if (state.activeTab === "investigate") {
       const pinsHtml = (c.hotspots || [])
         .map((h) => {
           const found = prog.foundClues.includes(h.id);
@@ -148,8 +169,8 @@
       bodyHtml = `
         <div class="panel grid-two">
           <div>
-            <h3>Visual &amp; Record</h3>
-            <p>Click pins on the diagram and underlined phrases in the text to uncover hidden clues.</p>
+            <h3>Floor / Scene Diagram &amp; Record</h3>
+            <p>Click pins on the diagram and dotted phrases in the record to uncover hidden clues.</p>
             <div class="hotspot-stage">${c.svgDiagram}${pinsHtml}</div>
             <div class="doc-box">
               <h4>${c.documentTitle}</h4>
@@ -160,7 +181,7 @@
             <h3>Spotted Clues (${discovered.length} of ${allClues.length})</h3>
             ${
               discovered.length === 0
-                ? "<p>No clues spotted yet. Inspect the diagram pins and underlined text.</p>"
+                ? "<p>No clues spotted yet. Inspect the diagram pins and dotted text.</p>"
                 : discovered.map((cl) => `<div class="clue-item"><strong>${cl.title}</strong><p>${cl.detail}</p></div>`).join("")
             }
           </div>
